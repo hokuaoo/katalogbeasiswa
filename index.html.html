@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Beasiswa &amp; Drive Vault 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .dropzone-active { border-color: #4f46e5 !important; background-color: rgba(79, 70, 229, 0.08) !important; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors">
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">✨</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Katalog Beasiswa &amp; Drive Vault</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">3-Layer Vault: Scholarships → Programs → Documents</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnTopFavorites" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold hover:bg-amber-100 transition cursor-pointer">
+          ⭐ <span class="hidden sm:inline">Favorit </span><span id="favCountBadge" class="ml-0.5">0</span>
+        </button>
+        <button id="btnOpenAddScholarship" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          + Tambah
+        </button>
+        <button id="btnThemeToggle" type="button" aria-label="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <span id="themeIcon" class="text-sm">🌙</span>
+        </button>
+        <button id="btnOpenMenu" type="button" aria-label="Buka Menu" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer text-base leading-none">
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hamburger Drawer Menu -->
+  <div id="menuDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-950/55 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full max-w-sm h-full p-5 flex flex-col gap-4 overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="font-bold text-base">Menu &amp; Alat</h3>
+          <p class="text-[11px] text-slate-500">Kelola backup data, sinkronisasi, dan feed otomatis.</p>
+        </div>
+        <button id="btnCloseMenu" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <button id="btnMenuApiSettings" type="button" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition cursor-pointer">
+          <p class="font-bold text-sm">⚙️ API &amp; Apps Script</p>
+          <p class="text-slate-500 dark:text-slate-400 mt-0.5">Hubungkan katalog ke Google Sheets (3 tab database) &amp; auto-buat folder Google Drive via Apps Script.</p>
+        </button>
+
+        <button id="btnMenuCheckFeed" type="button" class="w-full text-left p-3 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100/70 transition cursor-pointer">
+          <p class="font-bold text-sm text-emerald-800 dark:text-emerald-300">🔄 Cek Feed / Auto-Refresh</p>
+          <p class="text-slate-600 dark:text-slate-400 mt-0.5">Menarik pembaruan tanggal <em>Terakhir Dicek</em> &amp; deteksi perubahan kebijakan dari URL JSON scraper.</p>
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <p class="font-bold text-[11px] uppercase tracking-wider text-slate-400">Backup &amp; Transfer Data</p>
+
+          <button id="btnMenuExportJSON" type="button" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+            <p class="font-bold text-sm">📦 Export JSON</p>
+            <p class="text-slate-500 dark:text-slate-400 mt-0.5">Cadangkan <strong>semua data</strong> (beasiswa, kampus/jurusan, dokumen, catatan) ke 1 file backup.</p>
+          </button>
+
+          <label class="block w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+            <p class="font-bold text-sm">📥 Import JSON</p>
+            <p class="text-slate-500 dark:text-slate-400 mt-0.5">Pulihkan data dari file backup JSON (misal saat pindah laptop/browser).</p>
+            <input id="inputImportJSON" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <button id="btnMenuExportCSV" type="button" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+            <p class="font-bold text-sm">📊 Export CSV</p>
+            <p class="text-slate-500 dark:text-slate-400 mt-0.5">Unduh tabel ringkas untuk dibuka di Excel / Google Sheets.</p>
+          </button>
+
+          <button id="btnMenuResetDemo" type="button" class="w-full text-left p-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 hover:bg-rose-100/70 transition cursor-pointer">
+            <p class="font-bold text-sm text-rose-700 dark:text-rose-300">🗑️ Reset Default</p>
+            <p class="text-slate-600 dark:text-slate-400 mt-0.5">Kembalikan katalog ke 16 beasiswa default (menghapus editan lokal).</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Hero Strip -->
+    <section class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-7 border border-indigo-800/40 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-200 font-medium">2027/2028 Plan</span>
+            <span id="syncStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-medium">Offline / LocalStorage Ready</span>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight">Katalog Beasiswa Personal &amp; Vault Dokumen</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Filter jenjang S1–S3, negara, pendanaan, return policy, jurusan prioritas, &amp; Post-Study Work (PSW). Klik <strong>More / Detail</strong> pada kartu untuk melihat cakupan, persyaratan, patokan, timeline, kampus, dan vault dokumen.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnCheckFeed" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 text-xs font-semibold border border-emerald-400/30 cursor-pointer transition">🔄 Cek Feed / Auto-Refresh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Facet Filter Bar -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <div class="sm:col-span-2 relative">
+          <input id="searchInput" type="text" placeholder="Cari beasiswa, kampus, jurusan, deadline..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span class="absolute left-3 top-2 text-slate-400">🔍</span>
+        </div>
+
+        <select id="filterLevel" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <option value="ALL">Jenjang: Semua</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="S3">S3</option>
+        </select>
+
+        <select id="filterCountry" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <option value="ALL">Negara: Semua</option>
+        </select>
+
+        <select id="filterFunding" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <option value="ALL">Pendanaan: Semua</option>
+          <option value="FULLY_FUNDED">Fully Funded</option>
+          <option value="RTP">By Research (RTP)</option>
+          <option value="PARTIAL">Partial / Merit-based</option>
+        </select>
+
+        <select id="filterReturn" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <option value="ALL">Return Policy: Semua</option>
+          <option value="NO_RETURN">Tidak Wajib Pulang</option>
+          <option value="RETURN_REQUIRED">Wajib Pulang</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterPSW" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <option value="ALL">Post-Study Work: Semua</option>
+            <option value="YES">Bisa PSW</option>
+            <option value="LIMITED">PSW Terbatas</option>
+            <option value="NO">Tidak Bisa PSW</option>
+          </select>
+
+          <select id="filterMajor" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+            <option value="ALL">Jurusan Prioritas: Semua</option>
+          </select>
+
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs font-semibold text-amber-800 dark:text-amber-300 cursor-pointer">
+            <input id="filterFavoritesOnly" type="checkbox" class="rounded accent-amber-500" />
+            Hanya Favorit (⭐)
+          </label>
+
+          <button id="btnClearFilters" type="button" class="px-2.5 py-1.5 rounded-xl text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Reset Filter
+          </button>
+        </div>
+
+        <span id="resultCount" class="text-xs text-slate-500 dark:text-slate-400">Menampilkan 0 beasiswa</span>
+      </div>
+    </section>
+
+    <!-- Compact Scholarship Cards -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></section>
+  </main>
+
+  <!-- MODAL 1: Expandable Detail / "More" -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="detailIdBadge" class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ID</span>
+            <span id="detailCountryBadge" class="font-semibold text-indigo-600 dark:text-indigo-400">Negara</span>
+            <a id="detailOfficialLink" href="#" target="_blank" rel="noopener noreferrer" class="underline text-slate-500 hover:text-indigo-600">Situs Resmi ↗</a>
+            <a id="detailDriveFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Buka Folder Drive ↗</a>
+          </div>
+          <h3 id="detailTitle" class="text-lg sm:text-xl font-bold mt-1 truncate">Nama Beasiswa</h3>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 sm:px-6 border-b border-slate-200 dark:border-slate-800 flex gap-2 bg-slate-50/60 dark:bg-slate-900/60 overflow-x-auto">
+        <button data-tab="overview" class="detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 cursor-pointer">Ringkasan &amp; Syarat</button>
+        <button data-tab="programs" class="detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Kampus &amp; Jurusan</button>
+        <button data-tab="documents" class="detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Dokumen &amp; Checklist</button>
+        <button data-tab="sop" class="detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Status, PSW &amp; Catatan</button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- TAB 0: OVERVIEW -->
+        <div id="tabOverview" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 p-4 space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">💰 Cakupan Beasiswa</h4>
+              <p id="ovCoverage" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">-</p>
+            </div>
+            <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-900/50 p-4 space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">📏 Patokan (IELTS / GPA / Usia)</h4>
+              <p id="ovBenchmarks" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">-</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">✅ Persyaratan Utama</h4>
+              <p id="ovRequirements" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">-</p>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 p-4 space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">🗓️ Timeline Pendaftaran</h4>
+              <p id="ovTimeline" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">-</p>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-3.5 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+            <p><span class="font-bold">Jurusan Prioritas:</span> <span id="ovMajors">Belum dicantumkan dari situs resmi.</span></p>
+            <p><span class="font-bold">Post-Study Work (PSW):</span> <span id="ovPSW">-</span></p>
+          </div>
+        </div>
+
+        <!-- TAB 1: PROGRAMS -->
+        <div id="tabPrograms" class="hidden space-y-4">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold">+ Tambah Kampus &amp; Jurusan</h4>
+              <span id="folderPreviewText" class="font-mono text-[11px] text-indigo-600 dark:text-indigo-400">Folder: Scholarship/Campus_Major</span>
+            </div>
+            <form id="addProgramForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="progCampus" type="text" required placeholder="Kampus (cth: Universiti Malaya)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="progMajor" type="text" required placeholder="Jurusan (cth: Master of Business Analytics)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="progSyllabus" type="text" placeholder="Gambaran silabus / mata kuliah inti" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <div class="flex gap-2">
+                <input id="progUrl" type="url" placeholder="URL prodi (opsional)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">Simpan</button>
+              </div>
+            </form>
+          </div>
+          <div id="programsList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: DOCUMENTS & CHECKLIST -->
+        <div id="tabDocuments" class="hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="checklistBoxes"></div>
+
+          <div id="docDropZone" class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-5 text-center transition cursor-pointer hover:border-indigo-500">
+            <p class="text-sm font-semibold">Drag &amp; drop PDF guideline / Recommendation Letter khusus beasiswa ini</p>
+            <p class="text-xs text-slate-500 mt-1">Terkunci ke <code id="dropScholarshipCode" class="font-mono">ID</code> agar tidak tercampur dengan beasiswa lain</p>
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <select id="docCategorySelect" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+                <option value="Guideline">Guideline</option>
+                <option value="Format Rec Letter">Format Rec Letter</option>
+                <option value="Silabus">Silabus</option>
+                <option value="Draft Esai">Draft Esai</option>
+              </select>
+              <label class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                Pilih File
+                <input id="docFileInput" type="file" multiple accept=".pdf,.txt,.md,.doc,.docx" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="docList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: STATUS, PSW & NOTES -->
+        <div id="tabSop" class="hidden space-y-4">
+          <form id="updateScholarshipForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Status Riset</label>
+                <select id="editStatus" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="Belum Dicek">Belum Dicek</option>
+                  <option value="Sedang Riset">Sedang Riset</option>
+                  <option value="Siap Daftar">Siap Daftar</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Deadline / Timeline</label>
+                <input id="editTimeline" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Drive Folder URL</label>
+                <input id="editDriveFolderUrl" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Post-Study Work (PSW)</label>
+                <select id="editPSW" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="YES">Bisa PSW</option>
+                  <option value="LIMITED">PSW Terbatas</option>
+                  <option value="NO">Tidak Bisa PSW</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Keterangan PSW</label>
+                <input id="editPSWNote" type="text" placeholder="cth: 18 bulan Job Seeker Visa" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Terakhir Dicek</label>
+                <input id="editLastCheckedAt" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Sumber Jurusan</label>
+                <select id="editMajorsSource" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="manual">Manual</option>
+                  <option value="scraped">Scraped (Auto-Draft)</option>
+                  <option value="verified">Verified</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Perubahan Terakhir</label>
+                <input id="editLastChangedAt" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Jurusan Prioritas (pisahkan koma)</label>
+              <input id="editPriorityMajors" type="text" placeholder="Kosongkan jika belum ada dari situs resmi" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Cakupan Beasiswa</label>
+                <textarea id="editCoverage" rows="2" placeholder="cth: Uang kuliah penuh, tunjangan hidup, tiket PP, asuransi" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Patokan (IELTS / GPA / Usia)</label>
+                <textarea id="editBenchmarks" rows="2" placeholder="cth: Min. GPA 3.0/4.0, IELTS 6.5 (no band < 6.0)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Persyaratan Utama</label>
+              <textarea id="editRequirements" rows="2" placeholder="cth: Transkrip, 2 surat rekomendasi, motivation letter, LoA" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Catatan Pribadi &amp; Ringkasan Insight</label>
+              <textarea id="editNotes" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <button id="btnDeleteScholarship" type="button" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-semibold cursor-pointer">Hapus Beasiswa</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Simpan Perubahan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Quick Add Beasiswa -->
+  <div id="addScholarshipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">+ Tambah Beasiswa (Quick Add)</h3>
+          <p class="text-xs text-slate-500">Cukup isi 3 field utama; detail lain bisa dilengkapi nanti.</p>
+        </div>
+        <button id="btnCloseAddScholarship" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <form id="addScholarshipForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Beasiswa *</label>
+          <input id="newName" type="text" required placeholder="cth: Chevening / LPDP / Utrecht Excellence" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Negara *</label>
+          <input id="newCountry" type="text" required placeholder="cth: Malaysia / Australia / Eropa" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Link Resmi (Opsional)</label>
+          <input id="newUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+
+        <button id="btnToggleOptionalFields" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+          + Isi detail lengkap (opsional)
+        </button>
+
+        <div id="optionalAddFields" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Jenjang</label>
+              <select id="newLevel" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="S2">S2</option>
+                <option value="S3">S3</option>
+                <option value="S1">S1</option>
+                <option value="S2, S3">S2, S3</option>
+                <option value="S1, S2, S3">S1, S2, S3</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Pendanaan</label>
+              <select id="newFunding" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="FULLY_FUNDED">Fully Funded</option>
+                <option value="RTP">By Research (RTP)</option>
+                <option value="PARTIAL">Partial / Merit</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Return Policy</label>
+              <select id="newReturn" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="NO_RETURN">Tidak Wajib Pulang</option>
+                <option value="RETURN_REQUIRED">Wajib Pulang</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Post-Study Work</label>
+              <select id="newPSW" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="YES">Bisa PSW</option>
+                <option value="LIMITED">PSW Terbatas</option>
+                <option value="NO">Tidak Bisa PSW</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Timeline / Deadline</label>
+              <input id="newTimeline" type="text" placeholder="cth: Buka Maret 2027" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Jurusan Prioritas (pisahkan koma)</label>
+            <input id="newMajors" type="text" placeholder="Kosongkan jika belum ada dari situs resmi" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelAddScholarship" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">Simpan Beasiswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Pengaturan API, Apps Script & Tutorial -->
+  <div id="apiSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">⚙️ Pengaturan API, Google Sheets &amp; Drive Apps Script</h3>
+          <p class="text-xs text-slate-500">Sambungkan 3 tab (<code>Scholarships</code>, <code>Programs</code>, <code>Documents</code>) dan auto-generate folder Drive.</p>
+        </div>
+        <button id="btnCloseApiSettings" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <form id="apiSettingsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Apps Script Web App URL</label>
+          <input id="cfgWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Google Spreadsheet ID</label>
+          <input id="cfgSheetId" type="text" placeholder="TEMPEL_SPREADSHEET_ID" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Root Drive Folder ID</label>
+          <input id="cfgRootFolderId" type="text" placeholder="TEMPEL_FOLDER_ID_DRIVE" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Feed JSON URL (Opsional untuk Auto-Refresh Kebijakan)</label>
+          <input id="cfgFeedUrl" type="url" placeholder="https://raw.githubusercontent.com/.../catalog-feed.json" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Gemini API Key (Opsional untuk ringkasan PDF)</label>
+          <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSyncPull" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Sync Tarik Data (GET)</button>
+            <button id="btnSyncPush" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Push &amp; Generate Folder (POST)</button>
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold cursor-pointer">Simpan Konfigurasi</button>
+        </div>
+      </form>
+
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-2 text-xs leading-relaxed">
+        <p class="font-bold text-sm">Tutorial Setup Google Sheets + Auto-Folder Drive</p>
+        <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
+          <li>Buat 1 folder induk di Google Drive (misal <code>2027_Study_Abroad_Vault</code>) dan salin <strong>Folder ID</strong>.</li>
+          <li>Buka Google Sheets → <strong>Extensions → Apps Script</strong> → tempel <code>Code.gs</code> di bawah.</li>
+          <li>Klik <strong>Deploy → New deployment → Web app</strong> lalu salin URL <code>/exec</code> ke form di atas.</li>
+          <li>Jalankan <code>setupVaultSheets()</code> sekali di Apps Script untuk membuat 3 tab otomatis.</li>
+        </ol>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Kode Google Apps Script (<code>Code.gs</code>)</span>
+          <button id="btnCopyCodeGs" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Salin Code.gs</button>
+        </div>
+        <pre id="codeGsBlock" class="text-[11px] bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto leading-relaxed">const DEFAULT_SHEET_ID = 'TEMPEL_SPREADSHEET_ID';
+const DEFAULT_ROOT_FOLDER_ID = 'TEMPEL_ROOT_DRIVE_FOLDER_ID';
+
+function getDb(sheetId) {
+  const ss = SpreadsheetApp.openById(sheetId || DEFAULT_SHEET_ID);
+  const ensureSheet = (name, headers) => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      sh.appendRow(headers);
+    }
+    return sh;
+  };
+  return {
+    scholarships: ensureSheet('Scholarships', ['id','name','country','level','fundingType','returnRule','postStudyWork','postStudyWorkNote','priorityMajors','coverage','benchmarks','requirements','timeline','url','status','favorite','driveFolderUrl','lastCheckedAt','lastChangedAt','sourceHash','majorsSource','notes']),
+    programs: ensureSheet('Programs', ['id','scholarshipId','campus','major','syllabus','url','driveFolderUrl']),
+    documents: ensureSheet('Documents', ['id','scholarshipId','programId','category','name','driveFileUrl','insights','uploadedAt']),
+  };
+}
+
+function setupVaultSheets() {
+  getDb(DEFAULT_SHEET_ID);
+  return '3 tabs ready';
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const KEYS = {
+      SCHOLARSHIPS: 'vault2027_scholarships_v5',
+      PROGRAMS: 'vault2027_programs_v5',
+      DOCUMENTS: 'vault2027_documents_v5',
+      CONFIG: 'vault2027_config_v5',
+      THEME: 'vault2027_theme_v5',
+    };
+
+    const CHECKLIST_ITEMS = ['Guideline', 'Format Rec Letter', 'Silabus', 'Draft Esai'];
+
+    const DEFAULT_SCHOLARSHIPS = [
+      { id: 'lpdp-indo', name: 'LPDP (Lembaga Pengelola Dana Pendidikan)', country: 'Global', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'RETURN_REQUIRED', postStudyWork: 'LIMITED', postStudyWorkNote: 'Wajib pulang; izin magang/kerja maks. 2 tahun di luar negeri (dengan persetujuan)', priorityMajors: ['Public Policy', 'Data Science', 'Business Analytics', 'Economics', 'Engineering', 'Healthcare'], coverage: 'Uang kuliah penuh, tunjangan hidup bulanan, tiket PP, asuransi kesehatan, tunjangan buku & tesis.', requirements: 'WNI, lulusan D4/S1 (S2) atau S2 (S3), surat rekomendasi, esai komitmen kontribusi, sertifikat bahasa.', benchmarks: 'IPK min. 3.00 (S2) / 3.25 (S3); IELTS min. 6.5 (S2 LN) / 7.0 (S3 LN).', timeline: 'Tahap 1: Jan–Feb • Tahap 2: Jun–Jul', url: 'https://lpdp.kemenkeu.go.id/', status: 'Sedang Riset', favorite: true, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'verified', notes: 'Beasiswa flagship Indonesia untuk jenjang S2 & S3 dalam/luar negeri; wajib kembali berkontribusi (2N+1).' },
+      { id: 'auckland-ibms', name: 'University of Auckland — Business Masters Scholarship', country: 'New Zealand', level: 'S2', fundingType: 'PARTIAL', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: 'Hingga 3 tahun Post-Study Work Visa (NZ)', priorityMajors: [], coverage: 'Potongan biaya kuliah hingga NZD $24.000 (merit-based).', requirements: 'Offer of Place program Business Masters (taught) di University of Auckland.', benchmarks: 'GPA ekuivalen 6.0/9.0 (sekitar 3.3+); IELTS 6.5 (min. band 6.0).', timeline: 'Buka Jan & Apr 2027', url: 'https://www.auckland.ac.nz/en/study/scholarships-and-awards/find-a-scholarship/university-of-auckland-international-business-masters-scholarship-704-bande.html', status: 'Sedang Riset', favorite: true, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Merit-based hingga NZD $24.000 untuk program Master di Business School.' },
+      { id: 'rmit-intl', name: 'RMIT University — International Scholarships', country: 'Australia', level: 'S1, S2', fundingType: 'PARTIAL', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: '2–3 tahun Temporary Graduate Visa (Subclass 485)', priorityMajors: [], coverage: 'Potongan biaya kuliah 20% selama durasi program.', requirements: 'Offer letter RMIT untuk mahasiswa internasional.', benchmarks: 'Rata-rata akademik baik; IELTS 6.5 (min. 6.0).', timeline: 'Intake Feb & Jul', url: 'https://www.rmit.edu.au/scholarships/international-scholarships', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Potongan biaya kuliah 20% untuk jenjang S1 & S2.' },
+      { id: 'unimelb-rtp', name: 'University of Melbourne — RTP / Research', country: 'Australia', level: 'S2, S3', fundingType: 'RTP', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: '2–4 tahun Post-Study Work Visa (Australia)', priorityMajors: [], coverage: 'Uang kuliah penuh, living stipend tahunan, relocation grant, asuransi OSHC.', requirements: 'Proposal riset, persetujuan supervisor, portofolio publikasi/riset.', benchmarks: 'Akademik setara First Class Honours (H1); IELTS 6.5–7.0.', timeline: 'Automatic saat daftar riset', url: 'https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Jalur riset penuh (full tuition + living stipend); butuh proposal & supervisor.' },
+      { id: 'aas-indo', name: 'Australia Awards Scholarship (AAS)', country: 'Australia', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'RETURN_REQUIRED', postStudyWork: 'NO', postStudyWorkNote: 'Tidak ada (wajib pulang minimal 2 tahun)', priorityMajors: ['Public Policy', 'Management', 'Education', 'Economics', 'Healthcare'], coverage: 'Uang kuliah penuh, tiket PP, biaya hidup, PDT (pelatihan pra-keberangkatan), asuransi OSHC.', requirements: 'WNI, bidang studi sesuai prioritas AAS, tidak sedang menerima beasiswa luar negeri lain.', benchmarks: 'IPK min. 2.9 (skala 4.0); IELTS min. 5.5 (S2) / 6.0 (S3) saat daftar.', timeline: 'Feb–Apr', url: 'https://www.australiaawardsindonesia.org/content/325/12/about-phd-and-masters-awards?sub=true', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'verified', notes: 'Fully funded termasuk tiket, living allowance, dan PDT di Indonesia.' },
+      { id: 'manaaki-nz', name: 'Manaaki New Zealand Scholarships', country: 'New Zealand', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'RETURN_REQUIRED', postStudyWork: 'NO', postStudyWorkNote: 'Tidak ada (wajib kontribusi 2 tahun di Indonesia)', priorityMajors: ['Public Policy', 'Engineering', 'Economics', 'Education'], coverage: 'Uang kuliah penuh, tunjangan hidup NZD, tiket PP, asuransi perjalanan & kesehatan.', requirements: 'WNI, pengalaman kerja relevan (full-time 1 thn / part-time 2 thn).', benchmarks: 'IELTS 6.5 (no band < 6.0) saat penempatan.', timeline: '1–31 Maret', url: 'https://kemdiktisaintek.go.id/announcement/article/pembukaan-manaaki-new-zealand-scholarship-programme-intake-2027', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'verified', notes: 'Prioritas bidang pembangunan berkelanjutan, agribisnis, dan energi.' },
+      { id: 'taiwan-moe', name: 'MOE Taiwan Scholarship', country: 'Taiwan', level: 'S1, S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: '1 tahun extension visa mencari kerja (ARC)', priorityMajors: [], coverage: 'Tuition subsidy hingga NTD 40.000/semester + stipend bulanan NTD 15.000–20.000.', requirements: 'Bukti pendaftaran ke kampus Taiwan, 2 surat rekomendasi, study plan.', benchmarks: 'IPK baik; TOCFL Level 3 (program Mandarin) atau IELTS/TOEFL (English-taught).', timeline: 'Feb–Mar', url: 'https://taiwanscholarship.moe.gov.tw/', status: 'Sedang Riset', favorite: true, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Fokus program English-taught di NTU, NCCU, NCKU, NTUST.' },
+      { id: 'gks-korea', name: 'Global Korea Scholarship (GKS-G)', country: 'Korea Selatan', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: 'D-10 Job Seeker Visa (hingga 2 tahun)', priorityMajors: [], coverage: 'Uang kuliah penuh, 1 thn kursus bahasa Korea, tiket PP, tunjangan hidup bulanan, asuransi.', requirements: 'Usia di bawah 40 tahun, personal statement, study plan, 1 surat rekomendasi.', benchmarks: 'IPK min. 2.64/4.0 (atau top 20% kelas).', timeline: 'Feb–Mar', url: 'https://www.studyinkorea.go.kr/', status: 'Sedang Riset', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Termasuk 1 tahun bahasa Korea fully funded sebelum kuliah inti.' },
+      { id: 'mext-japan', name: 'MEXT Scholarship (Embassy Track)', country: 'Jepang', level: 'S1, S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: 'Visa mencari kerja (Designated Activities 6–12 bln)', priorityMajors: [], coverage: 'Uang kuliah penuh, tiket PP, tunjangan hidup bulanan (JPY 143.000–145.000).', requirements: 'WNI, usia maks. 34 tahun, research plan, surat rekomendasi.', benchmarks: 'IPK min. 3.2/4.0; ujian tulis bahasa Inggris/Jepang.', timeline: 'Apr–Mei', url: 'https://www.id.emb-japan.go.jp/sch.html', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Cek kuota program English-taught (G30 / SGU).' },
+      { id: 'mis-malaysia', name: 'Malaysia International Scholarship (MIS)', country: 'Malaysia', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'LIMITED', postStudyWorkNote: 'Izin kerja terbatas; perlu sponsor perusahaan (Employment Pass)', priorityMajors: [], coverage: 'Biaya kuliah penuh + tunjangan hidup bulanan RM 1.500.', requirements: 'Offer letter / bukti daftar kampus negeri/swasta terpilih Malaysia, 2 surat rekomendasi.', benchmarks: 'IPK min. 3.0/4.0; IELTS min. 6.0 atau TOEFL iBT 60; usia maks. 40–45 thn.', timeline: 'Mei–Jun', url: 'https://biasiswa.mohe.gov.my/INTER/', status: 'Sedang Riset', favorite: true, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Bisa bandingkan silabus Universiti Malaya, UKM, UPM, dan Taylor University.' },
+      { id: 'erasmus-emjm', name: 'Erasmus Mundus Joint Masters (EMJM)', country: 'Eropa', level: 'S2', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: 'Tersedia Job Seeker Visa tergantung negara lulus (12–18 bln)', priorityMajors: [], coverage: 'Biaya kuliah penuh, asuransi, biaya perjalanan, dan tunjangan hidup EUR 1.400/bulan.', requirements: 'Ijazah S1, motivation letter, CV Europass, 2–3 surat rekomendasi (sesuai konsorsium).', benchmarks: 'IELTS umumnya 6.5 (tergantung konsorsium).', timeline: 'Okt–Mar', url: 'https://erasmuscatalogue.com/erasmus-mundus-catalogue/', status: 'Sedang Riset', favorite: true, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Kuliah multi-negara di Eropa, fully funded tanpa ikatan pulang.' },
+      { id: 'daad-germany', name: 'DAAD Scholarship (EPOS / Study)', country: 'Eropa', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: '18 bulan Job Seeker Visa (Jerman)', priorityMajors: [], coverage: 'Tunjangan bulanan EUR 934 (S2) / 1.300 (S3), asuransi kesehatan, subsidi tiket & studi.', requirements: 'Pengalaman kerja min. 2 tahun (untuk EPOS), motivation letter, CV, surat rekomendasi.', benchmarks: 'IELTS min. 6.0–6.5 atau TestDaF (tergantung program).', timeline: 'Jul–Okt', url: 'https://www.daad-indonesia.org/', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Salah satu negara Eropa paling ramah untuk transisi kerja pasca lulus.' },
+      { id: 'stipendium-hu', name: 'Stipendium Hungaricum', country: 'Eropa', level: 'S1, S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'LIMITED', postStudyWorkNote: '9 bulan izin tinggal mencari kerja (Hungary)', priorityMajors: [], coverage: 'Uang kuliah penuh, tunjangan hidup bulanan, akomodasi asrama/subsidi, asuransi kesehatan.', requirements: 'Motivation letter, sertifikat kesehatan, transkrip, bukti bahasa Inggris.', benchmarks: 'Sesuai syarat kampus tujuan (umumnya IELTS 5.5–6.5).', timeline: 'Tutup ~15 Jan', url: 'https://stipendiumhungaricum.hu/', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Cek Corvinus University of Budapest & ELTE.' },
+      { id: 'chevening-uk', name: 'Chevening Scholarships', country: 'UK', level: 'S2', fundingType: 'FULLY_FUNDED', returnRule: 'RETURN_REQUIRED', postStudyWork: 'NO', postStudyWorkNote: 'Tidak ada (wajib pulang minimal 2 tahun ke negara asal)', priorityMajors: [], coverage: 'Uang kuliah penuh, tunjangan hidup bulanan, tiket PP, biaya visa & kedatangan.', requirements: 'Pengalaman kerja min. 2 tahun (2.800 jam), 4 esai kepemimpinan, pilih 3 program UK.', benchmarks: 'Unconditional offer dari salah satu kampus UK sebelum tenggat.', timeline: 'Agu–Nov', url: 'https://www.chevening.org/', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Wajib pengalaman kerja minimal 2 tahun (2.800 jam); 1-year Master di UK.' },
+      { id: 'fulbright-usa', name: 'Fulbright Scholarship (AMINEF)', country: 'USA', level: 'S2, S3', fundingType: 'FULLY_FUNDED', returnRule: 'RETURN_REQUIRED', postStudyWork: 'LIMITED', postStudyWorkNote: 'Academic Training (AT) sementara; wajib pulang 2 thn (J-1 2-year rule)', priorityMajors: [], coverage: 'Uang kuliah penuh, tiket PP, tunjangan hidup, asuransi kesehatan, buku.', requirements: 'WNI, study objective, personal statement, 2–3 surat rekomendasi.', benchmarks: 'IPK min. 3.0; TOEFL ITP 550 / iBT 80 / IELTS 6.5 (S2).', timeline: 'Tutup ~15 Feb', url: 'https://www.aminef.or.id/', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Dikelola AMINEF; mendukung riset & studi S2/S3 di universitas Amerika.' },
+      { id: 'swedish-institute', name: 'Swedish Institute Scholarships (SISGP)', country: 'Eropa', level: 'S2', fundingType: 'FULLY_FUNDED', returnRule: 'NO_RETURN', postStudyWork: 'YES', postStudyWorkNote: '12 bulan residence permit untuk mencari kerja/wirausaha', priorityMajors: [], coverage: 'Uang kuliah penuh, tunjangan hidup SEK 12.000/bulan, asuransi, travel grant SEK 15.000.', requirements: 'Daftar program via UniversityAdmissions.se, pengalaman kerja min. 3.000 jam & kepemimpinan.', benchmarks: 'IELTS min. 6.5 (sesuai syarat kampus Swedia).', timeline: 'Feb (setelah daftar UniversityAdmissions)', url: 'https://si.se/en/apply/scholarships/', status: 'Belum Dicek', favorite: false, driveFolderUrl: '', lastCheckedAt: '2026-12-29', lastChangedAt: '', sourceHash: '', majorsSource: 'manual', notes: 'Membutuhkan minimal 3.000 jam pengalaman kerja & leadership.' },
+    ];
+
+    const DEFAULT_PROGRAMS = [
+      { id: 'prg-1', scholarshipId: 'mis-malaysia', campus: 'Universiti Malaya', major: 'Master of Business Analytics', syllabus: 'Data mining, predictive analytics, consumer decision modeling.', url: '', driveFolderUrl: '' },
+      { id: 'prg-2', scholarshipId: 'mis-malaysia', campus: 'Taylor University', major: 'Master of Marketing', syllabus: 'Brand strategy, digital campaigns, integrated comms.', url: '', driveFolderUrl: '' },
+      { id: 'prg-3', scholarshipId: 'auckland-ibms', campus: 'University of Auckland', major: 'Master of Marketing', syllabus: 'Strategic brand management, digital marketing analytics.', url: '', driveFolderUrl: '' },
+    ];
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return deepClone(fallback);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback) && (!Array.isArray(parsed) || (key === KEYS.SCHOLARSHIPS && parsed.length === 0))) {
+          return deepClone(fallback);
+        }
+        return parsed;
+      } catch { return deepClone(fallback); }
+    }
+    function save(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); }
+      catch { toast('Penyimpanan lokal penuh; export JSON sebagai backup.', 'error'); }
+    }
+    function escapeHTML(s = '') {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function sanitizeFolderName(name) {
+      return String(name || 'Item').trim().replace(/[^a-zA-Z0-9_\- ]/g, '').replace(/\s+/g, '_') || 'Item';
+    }
+    function normalizeMajors(val) {
+      if (Array.isArray(val)) return val.map((x) => String(x).trim()).filter(Boolean);
+      return String(val || '').split(',').map((x) => x.trim()).filter(Boolean);
+    }
+    function formatMonthYear(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    }
+    function isRecentChange(dateStr) {
+      if (!dateStr) return false;
+      const d = new Date(dateStr);
+      return !Number.isNaN(d.getTime()) && (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24) <= 45;
+    }
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-700' : 'bg-slate-900';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl text-white text-xs sm:text-sm font-medium shadow-lg ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+    function download(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    let scholarships = load(KEYS.SCHOLARSHIPS, DEFAULT_SCHOLARSHIPS);
+    let programs = load(KEYS.PROGRAMS, DEFAULT_PROGRAMS);
+    let documents = load(KEYS.DOCUMENTS, []);
+    let config = load(KEYS.CONFIG, { webAppUrl: '', sheetId: '', rootFolderId: '', feedUrl: '', geminiKey: '' });
+    let activeDetailId = null;
+
+    function updateSyncPill() {
+      const pill = document.getElementById('syncStatusPill');
+      if (!pill) return;
+      if (config.webAppUrl) {
+        pill.textContent = 'Apps Script Connected';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-100 font-medium';
+      } else {
+        pill.textContent = 'Offline / LocalStorage Ready';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-medium';
+      }
+    }
+
+    function populateDynamicFilters() {
+      const countrySel = document.getElementById('filterCountry');
+      const prevCountry = countrySel.value || 'ALL';
+      const countries = [...new Set(scholarships.map((s) => (s.country || '').trim()).filter(Boolean))].sort();
+      countrySel.innerHTML = `<option value="ALL">Negara: Semua</option>` +
+        countries.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      countrySel.value = countries.includes(prevCountry) ? prevCountry : 'ALL';
+
+      const majorSel = document.getElementById('filterMajor');
+      const prevMajor = majorSel.value || 'ALL';
+      const majorSet = new Set();
+      scholarships.forEach((s) => normalizeMajors(s.priorityMajors).forEach((m) => majorSet.add(m)));
+      const majors = [...majorSet].sort();
+      majorSel.innerHTML = `<option value="ALL">Jurusan Prioritas: Semua</option>` +
+        majors.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
+      majorSel.value = majors.includes(prevMajor) ? prevMajor : 'ALL';
+    }
+
+    function getFilteredScholarships() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const level = document.getElementById('filterLevel').value;
+      const country = document.getElementById('filterCountry').value;
+      const funding = document.getElementById('filterFunding').value;
+      const ret = document.getElementById('filterReturn').value;
+      const psw = document.getElementById('filterPSW').value;
+      const major = document.getElementById('filterMajor').value;
+      const favOnly = document.getElementById('filterFavoritesOnly').checked;
+
+      return scholarships.filter((s) => {
+        if (favOnly && !s.favorite) return false;
+        if (level !== 'ALL' && !String(s.level || '').toUpperCase().includes(level)) return false;
+        if (country !== 'ALL' && s.country !== country) return false;
+        if (funding !== 'ALL' && s.fundingType !== funding) return false;
+        if (ret !== 'ALL' && s.returnRule !== ret) return false;
+        if (psw !== 'ALL' && (s.postStudyWork || 'LIMITED') !== psw) return false;
+        if (major !== 'ALL') {
+          if (!normalizeMajors(s.priorityMajors).some((m) => m.toLowerCase().includes(major.toLowerCase()))) return false;
+        }
+        if (q) {
+          const progs = programs.filter((p) => p.scholarshipId === s.id).map((p) => `${p.campus} ${p.major}`).join(' ');
+          const hay = `${s.name} ${s.country} ${s.timeline} ${s.notes} ${normalizeMajors(s.priorityMajors).join(' ')} ${progs}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCatalog() {
+      document.getElementById('favCountBadge').textContent = scholarships.filter((s) => s.favorite).length;
+      const list = getFilteredScholarships();
+      document.getElementById('resultCount').textContent = `Menampilkan ${list.length} dari ${scholarships.length} beasiswa`;
+
+      const grid = document.getElementById('cardsGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-500">Tidak ada beasiswa sesuai filter. Coba klik <strong>Reset Filter</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((s) => {
+        const sDocs = documents.filter((d) => d.scholarshipId === s.id);
+        const doneCats = new Set(sDocs.map((d) => d.category));
+        const progCount = programs.filter((p) => p.scholarshipId === s.id).length;
+        const majors = normalizeMajors(s.priorityMajors);
+        const fundLabel = s.fundingType === 'RTP' ? 'By Research (RTP)' : s.fundingType === 'PARTIAL' ? 'Partial / Merit' : 'Fully Funded';
+        const retLabel = s.returnRule === 'RETURN_REQUIRED' ? 'Wajib Pulang' : 'Tidak Wajib Pulang';
+        const retCls = s.returnRule === 'RETURN_REQUIRED' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300';
+        const pswCode = s.postStudyWork || 'LIMITED';
+        const pswLabel = pswCode === 'YES' ? '✅ Bisa PSW' : pswCode === 'NO' ? '⛔ Tanpa PSW' : '⚠️ PSW Terbatas';
+        const pswCls = pswCode === 'YES'
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : pswCode === 'NO'
+          ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+
+        const majorChips = majors.length
+          ? majors.slice(0, 3).map((m) => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 text-[10px] font-medium">${escapeHTML(m)}</span>`).join('') +
+            (majors.length > 3 ? `<span class="text-[10px] text-slate-400 self-center">+${majors.length - 3}</span>` : '')
+          : `<span class="text-[10px] text-slate-400 italic">Jurusan prioritas belum dicantumkan</span>`;
+
+        const changedBadge = isRecentChange(s.lastChangedAt)
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-[10px] font-semibold">⚠️ Kebijakan berubah</span>`
+          : '';
+
+        return `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 p-5 flex flex-col justify-between gap-4 transition shadow-sm">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${escapeHTML(s.status || 'Belum Dicek')}</span>
+                  ${changedBadge}
+                </div>
+                <button data-fav-id="${escapeHTML(s.id)}" type="button" class="btn-fav text-lg leading-none cursor-pointer" title="Favoritkan">
+                  ${s.favorite ? '⭐' : '☆'}
+                </button>
+              </div>
+
+              <div>
+                <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${escapeHTML(s.country)} • ${escapeHTML(s.level || 'S2')}</p>
+                <h3 class="text-base font-bold leading-snug mt-0.5">${escapeHTML(s.name)}</h3>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">${fundLabel}</span>
+                <span class="px-2 py-0.5 rounded-full ${retCls}">${retLabel}</span>
+                <span class="px-2 py-0.5 rounded-full ${pswCls}">${pswLabel}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${progCount} Prodi</span>
+              </div>
+
+              <div class="flex flex-wrap gap-1 pt-0.5">${majorChips}</div>
+
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+                <span>🗓️ ${escapeHTML(s.timeline || '-')}</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200">📄 ${doneCats.size}/${CHECKLIST_ITEMS.length}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">
+                🕒 Dicek: ${escapeHTML(formatMonthYear(s.lastCheckedAt))}
+              </div>
+            </div>
+
+            <button data-detail-id="${escapeHTML(s.id)}" type="button" class="btn-detail w-full py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white text-xs font-semibold transition cursor-pointer">
+              More / Detail &amp; Vault
+            </button>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-fav').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = scholarships.find((x) => x.id === btn.dataset.favId);
+          if (!s) return;
+          s.favorite = !s.favorite;
+          save(KEYS.SCHOLARSHIPS, scholarships);
+          renderCatalog();
+        });
+      });
+
+      document.querySelectorAll('.btn-detail').forEach((btn) => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.detailId));
+      });
+    }
+
+    function openDetailModal(id) {
+      activeDetailId = id;
+      const s = scholarships.find((x) => x.id === id);
+      if (!s) return;
+
+      document.getElementById('detailIdBadge').textContent = s.id;
+      document.getElementById('detailCountryBadge').textContent = `${s.country} • ${s.level || 'S2'}`;
+      document.getElementById('detailTitle').textContent = s.name;
+      document.getElementById('dropScholarshipCode').textContent = s.id;
+
+      const offLink = document.getElementById('detailOfficialLink');
+      offLink.href = s.url || '#';
+      offLink.classList.toggle('hidden', !s.url);
+
+      const drvLink = document.getElementById('detailDriveFolderLink');
+      if (s.driveFolderUrl) { drvLink.href = s.driveFolderUrl; drvLink.classList.remove('hidden'); }
+      else { drvLink.classList.add('hidden'); }
+
+      document.getElementById('editStatus').value = s.status || 'Belum Dicek';
+      document.getElementById('editTimeline').value = s.timeline || '';
+      document.getElementById('editDriveFolderUrl').value = s.driveFolderUrl || '';
+      document.getElementById('editPSW').value = s.postStudyWork || 'LIMITED';
+      document.getElementById('editPSWNote').value = s.postStudyWorkNote || '';
+      document.getElementById('editPriorityMajors').value = normalizeMajors(s.priorityMajors).join(', ');
+      document.getElementById('editLastCheckedAt').value = s.lastCheckedAt || '';
+      document.getElementById('editMajorsSource').value = s.majorsSource || 'manual';
+      document.getElementById('editLastChangedAt').value = s.lastChangedAt ? formatMonthYear(s.lastChangedAt) : '-';
+      document.getElementById('editCoverage').value = s.coverage || '';
+      document.getElementById('editBenchmarks').value = s.benchmarks || '';
+      document.getElementById('editRequirements').value = s.requirements || '';
+      document.getElementById('editNotes').value = s.notes || '';
+
+      const majorsList = normalizeMajors(s.priorityMajors);
+      document.getElementById('ovCoverage').textContent = s.coverage || 'Belum diisi. Lengkapi di tab Status, PSW & Catatan.';
+      document.getElementById('ovBenchmarks').textContent = s.benchmarks || 'Belum diisi. Lengkapi di tab Status, PSW & Catatan.';
+      document.getElementById('ovRequirements').textContent = s.requirements || 'Belum diisi. Lengkapi di tab Status, PSW & Catatan.';
+      document.getElementById('ovTimeline').textContent = s.timeline || 'Belum diisi.';
+      document.getElementById('ovMajors').textContent = majorsList.length ? majorsList.join(', ') : 'Belum dicantumkan dari situs resmi.';
+      document.getElementById('ovPSW').textContent = s.postStudyWorkNote || (s.postStudyWork === 'YES' ? 'Bisa PSW' : s.postStudyWork === 'NO' ? 'Tidak bisa PSW' : 'Terbatas');
+
+      switchDetailTab('overview');
+      renderProgramsTab();
+      renderDocumentsTab();
+      const detailModal = document.getElementById('detailModal');
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+    }
+
+    function switchDetailTab(tab) {
+      document.querySelectorAll('.detail-tab').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 cursor-pointer'
+          : 'detail-tab shrink-0 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer';
+      });
+      document.getElementById('tabOverview').classList.toggle('hidden', tab !== 'overview');
+      document.getElementById('tabPrograms').classList.toggle('hidden', tab !== 'programs');
+      document.getElementById('tabDocuments').classList.toggle('hidden', tab !== 'documents');
+      document.getElementById('tabSop').classList.toggle('hidden', tab !== 'sop');
+    }
+
+    function updateFolderPreview() {
+      const s = scholarships.find((x) => x.id === activeDetailId);
+      const camp = sanitizeFolderName(document.getElementById('progCampus').value || 'Kampus');
+      const maj = sanitizeFolderName(document.getElementById('progMajor').value || 'Jurusan');
+      document.getElementById('folderPreviewText').textContent = `Folder: ${sanitizeFolderName(s?.name)}/${camp}_${maj}`;
+    }
+
+    function renderProgramsTab() {
+      const list = programs.filter((p) => p.scholarshipId === activeDetailId);
+      const el = document.getElementById('programsList');
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Belum ada kampus/jurusan di beasiswa ini.</p>`;
+        return;
+      }
+      el.innerHTML = list.map((p) => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <p class="text-sm font-bold">${escapeHTML(p.campus)} — <span class="text-indigo-600 dark:text-indigo-400">${escapeHTML(p.major)}</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(p.syllabus || 'Belum ada ringkasan silabus.')}</p>
+            <p class="font-mono text-[11px] text-slate-400">Subfolder: ${sanitizeFolderName(p.campus)}_${sanitizeFolderName(p.major)}</p>
+          </div>
+          <button data-del-prog="${escapeHTML(p.id)}" type="button" class="btn-del-prog text-xs text-rose-600 hover:underline cursor-pointer">Hapus</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.btn-del-prog').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          programs = programs.filter((x) => x.id !== btn.dataset.delProg);
+          save(KEYS.PROGRAMS, programs);
+          renderProgramsTab();
+          renderCatalog();
+        });
+      });
+    }
+
+    async function extractText(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'pdf' && window.pdfjsLib) {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let out = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          out += tc.items.map((x) => x.str).join(' ') + '\n';
+        }
+        return out.trim() || '[PDF scan / tanpa teks layer]';
+      }
+      return await file.text();
+    }
+
+    function extractInsights(text) {
+      const clean = text.replace(/\s+/g, ' ');
+      const grab = (re) => [...new Set((clean.match(re) || []).slice(0, 3))];
+      const parts = [
+        ...grab(/\b(?:deadline|closing|tutup|batas akhir)[^.]{0,65}/gi),
+        ...grab(/\b(?:ielts|toefl|topik|gpa|ipk)[^.]{0,55}/gi),
+        ...grab(/\b(?:return|obligation|wajib pulang)[^.]{0,55}/gi),
+      ];
+      return parts.join(' • ') || 'Tidak ada pola keyword spesifik.';
+    }
+
+    async function handleDocUpload(files) {
+      if (!activeDetailId) return;
+      const s = scholarships.find((x) => x.id === activeDetailId);
+      const category = document.getElementById('docCategorySelect').value;
+
+      for (const file of files) {
+        try {
+          const text = await extractText(file);
+          const insights = extractInsights(text);
+          documents.unshift({
+            id: 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            scholarshipId: activeDetailId,
+            programId: '',
+            category,
+            name: file.name,
+            driveFileUrl: '',
+            insights,
+            uploadedAt: new Date().toLocaleDateString('id-ID'),
+          });
+          save(KEYS.DOCUMENTS, documents);
+          renderDocumentsTab();
+          renderCatalog();
+          toast(`"${file.name}" tersimpan di vault ${s?.name || activeDetailId}.`, 'success');
+        } catch {
+          toast(`Gagal membaca "${file.name}".`, 'error');
+        }
+      }
+    }
+
+    function renderDocumentsTab() {
+      const sDocs = documents.filter((d) => d.scholarshipId === activeDetailId);
+      const done = new Set(sDocs.map((d) => d.category));
+      document.getElementById('checklistBoxes').innerHTML = CHECKLIST_ITEMS.map((item) => `
+        <div class="rounded-xl px-3 py-2 text-xs font-semibold border ${done.has(item) ? 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300' : 'bg-slate-50 border-slate-200 text-slate-500 dark:bg-slate-800 dark:border-slate-700'}">
+          ${done.has(item) ? '✅' : '⬜'} ${item}
+        </div>
+      `).join('');
+
+      const listEl = document.getElementById('docList');
+      if (!sDocs.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada dokumen untuk beasiswa ini.</p>`;
+        return;
+      }
+      listEl.innerHTML = sDocs.map((d) => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${escapeHTML(d.category)}</span>
+              <span class="text-sm font-bold ml-1.5">${escapeHTML(d.name)}</span>
+            </div>
+            <button data-del-doc="${escapeHTML(d.id)}" type="button" class="btn-del-doc text-xs text-rose-600 cursor-pointer">Hapus</button>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML(d.insights)}</p>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.btn-del-doc').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          documents = documents.filter((x) => x.id !== btn.dataset.delDoc);
+          save(KEYS.DOCUMENTS, documents);
+          renderDocumentsTab();
+          renderCatalog();
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Theme
+      const savedTheme = localStorage.getItem(KEYS.THEME);
+      const isDark = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(KEYS.THEME, dark ? 'dark' : 'light');
+        document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      });
+
+      // Filters
+      ['searchInput', 'filterLevel', 'filterCountry', 'filterFunding', 'filterReturn', 'filterPSW', 'filterMajor', 'filterFavoritesOnly'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', renderCatalog);
+        el.addEventListener('change', renderCatalog);
+      });
+      document.getElementById('btnTopFavorites').addEventListener('click', () => {
+        const cb = document.getElementById('filterFavoritesOnly');
+        cb.checked = !cb.checked;
+        renderCatalog();
+      });
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        ['filterLevel', 'filterCountry', 'filterFunding', 'filterReturn', 'filterPSW', 'filterMajor'].forEach((id) => (document.getElementById(id).value = 'ALL'));
+        document.getElementById('filterFavoritesOnly').checked = false;
+        renderCatalog();
+      });
+
+      // Detail Modal
+      const detailModal = document.getElementById('detailModal');
+      document.querySelectorAll('.detail-tab').forEach((b) => b.addEventListener('click', () => switchDetailTab(b.dataset.tab)));
+      document.getElementById('btnCloseDetail').addEventListener('click', () => { detailModal.classList.add('hidden'); detailModal.classList.remove('flex'); });
+      detailModal.addEventListener('click', (e) => { if (e.target === detailModal) { detailModal.classList.add('hidden'); detailModal.classList.remove('flex'); } });
+      ['progCampus', 'progMajor'].forEach((id) => document.getElementById(id).addEventListener('input', updateFolderPreview));
+
+      document.getElementById('addProgramForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeDetailId) return;
+        programs.unshift({
+          id: 'prg-' + Date.now(),
+          scholarshipId: activeDetailId,
+          campus: document.getElementById('progCampus').value.trim(),
+          major: document.getElementById('progMajor').value.trim(),
+          syllabus: document.getElementById('progSyllabus').value.trim(),
+          url: document.getElementById('progUrl').value.trim(),
+          driveFolderUrl: '',
+        });
+        save(KEYS.PROGRAMS, programs);
+        e.target.reset();
+        updateFolderPreview();
+        renderProgramsTab();
+        renderCatalog();
+        toast('Kampus & jurusan ditambahkan.', 'success');
+      });
+
+      const docDrop = document.getElementById('docDropZone');
+      ['dragenter', 'dragover'].forEach((ev) => docDrop.addEventListener(ev, (e) => { e.preventDefault(); docDrop.classList.add('dropzone-active'); }));
+      ['dragleave', 'drop'].forEach((ev) => docDrop.addEventListener(ev, (e) => { e.preventDefault(); docDrop.classList.remove('dropzone-active'); }));
+      docDrop.addEventListener('drop', (e) => { const files = [...(e.dataTransfer?.files || [])]; if (files.length) handleDocUpload(files); });
+      document.getElementById('docFileInput').addEventListener('change', (e) => { const files = [...(e.target.files || [])]; if (files.length) handleDocUpload(files); e.target.value = ''; });
+
+      document.getElementById('updateScholarshipForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const s = scholarships.find((x) => x.id === activeDetailId);
+        if (!s) return;
+        s.status = document.getElementById('editStatus').value;
+        s.timeline = document.getElementById('editTimeline').value.trim();
+        s.driveFolderUrl = document.getElementById('editDriveFolderUrl').value.trim();
+        s.postStudyWork = document.getElementById('editPSW').value;
+        s.postStudyWorkNote = document.getElementById('editPSWNote').value.trim();
+        s.priorityMajors = normalizeMajors(document.getElementById('editPriorityMajors').value);
+        s.lastCheckedAt = document.getElementById('editLastCheckedAt').value || '';
+        s.majorsSource = document.getElementById('editMajorsSource').value || 'manual';
+        s.coverage = document.getElementById('editCoverage').value.trim();
+        s.benchmarks = document.getElementById('editBenchmarks').value.trim();
+        s.requirements = document.getElementById('editRequirements').value.trim();
+        s.notes = document.getElementById('editNotes').value.trim();
+        save(KEYS.SCHOLARSHIPS, scholarships);
+        populateDynamicFilters();
+        renderCatalog();
+        openDetailModal(s.id);
+        toast('Perubahan beasiswa disimpan.', 'success');
+      });
+
+      document.getElementById('btnDeleteScholarship').addEventListener('click', () => {
+        scholarships = scholarships.filter((x) => x.id !== activeDetailId);
+        programs = programs.filter((x) => x.scholarshipId !== activeDetailId);
+        documents = documents.filter((x) => x.scholarshipId !== activeDetailId);
+        save(KEYS.SCHOLARSHIPS, scholarships);
+        save(KEYS.PROGRAMS, programs);
+        save(KEYS.DOCUMENTS, documents);
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+        populateDynamicFilters();
+        renderCatalog();
+        toast('Beasiswa dihapus.', 'info');
+      });
+
+      // Quick Add Modal
+      const addModal = document.getElementById('addScholarshipModal');
+      document.getElementById('btnOpenAddScholarship').addEventListener('click', () => { addModal.classList.remove('hidden'); addModal.classList.add('flex'); });
+      ['btnCloseAddScholarship', 'btnCancelAddScholarship'].forEach((id) => document.getElementById(id).addEventListener('click', () => { addModal.classList.add('hidden'); addModal.classList.remove('flex'); }));
+      addModal.addEventListener('click', (e) => { if (e.target === addModal) { addModal.classList.add('hidden'); addModal.classList.remove('flex'); } });
+
+      const optBox = document.getElementById('optionalAddFields');
+      document.getElementById('btnToggleOptionalFields').addEventListener('click', (e) => {
+        const hidden = optBox.classList.toggle('hidden');
+        e.currentTarget.textContent = hidden ? '+ Isi detail lengkap (opsional)' : '− Sembunyikan detail opsional';
+      });
+
+      document.getElementById('addScholarshipForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newName').value.trim();
+        const id = sanitizeFolderName(name).toLowerCase() + '-' + Date.now().toString().slice(-4);
+        scholarships.unshift({
+          id,
+          name,
+          country: document.getElementById('newCountry').value.trim(),
+          level: document.getElementById('newLevel').value || 'S2',
+          fundingType: document.getElementById('newFunding').value || 'FULLY_FUNDED',
+          returnRule: document.getElementById('newReturn').value || 'NO_RETURN',
+          postStudyWork: document.getElementById('newPSW').value || 'LIMITED',
+          postStudyWorkNote: '',
+          priorityMajors: normalizeMajors(document.getElementById('newMajors').value),
+          coverage: '',
+          requirements: '',
+          benchmarks: '',
+          timeline: document.getElementById('newTimeline').value.trim(),
+          url: document.getElementById('newUrl').value.trim(),
+          status: 'Belum Dicek',
+          favorite: true,
+          driveFolderUrl: '',
+          lastCheckedAt: new Date().toISOString().slice(0, 10),
+          lastChangedAt: '',
+          sourceHash: '',
+          majorsSource: 'manual',
+          notes: '',
+        });
+        save(KEYS.SCHOLARSHIPS, scholarships);
+        e.target.reset();
+        optBox.classList.add('hidden');
+        document.getElementById('btnToggleOptionalFields').textContent = '+ Isi detail lengkap (opsional)';
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+        populateDynamicFilters();
+        renderCatalog();
+        toast(`Beasiswa "${name}" ditambahkan (ID: ${id}).`, 'success');
+      });
+
+      // API & Apps Script Modal
+      const apiModal = document.getElementById('apiSettingsModal');
+      const openApiModal = () => {
+        document.getElementById('cfgWebAppUrl').value = config.webAppUrl || '';
+        document.getElementById('cfgSheetId').value = config.sheetId || '';
+        document.getElementById('cfgRootFolderId').value = config.rootFolderId || '';
+        document.getElementById('cfgFeedUrl').value = config.feedUrl || '';
+        document.getElementById('cfgGeminiKey').value = config.geminiKey || '';
+        apiModal.classList.remove('hidden');
+        apiModal.classList.add('flex');
+      };
+      document.getElementById('btnCloseApiSettings').addEventListener('click', () => { apiModal.classList.add('hidden'); apiModal.classList.remove('flex'); });
+      apiModal.addEventListener('click', (e) => { if (e.target === apiModal) { apiModal.classList.add('hidden'); apiModal.classList.remove('flex'); } });
+
+      document.getElementById('apiSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        config = {
+          webAppUrl: document.getElementById('cfgWebAppUrl').value.trim(),
+          sheetId: document.getElementById('cfgSheetId').value.trim(),
+          rootFolderId: document.getElementById('cfgRootFolderId').value.trim(),
+          feedUrl: document.getElementById('cfgFeedUrl').value.trim(),
+          geminiKey: document.getElementById('cfgGeminiKey').value.trim(),
+        };
+        save(KEYS.CONFIG, config);
+        updateSyncPill();
+        toast('Konfigurasi API & Apps Script disimpan.', 'success');
+      });
+
+      // Hamburger Menu Drawer
+      const menuDrawer = document.getElementById('menuDrawer');
+      const closeMenu = () => { menuDrawer.classList.add('hidden'); menuDrawer.classList.remove('flex'); };
+      document.getElementById('btnOpenMenu').addEventListener('click', () => { menuDrawer.classList.remove('hidden'); menuDrawer.classList.add('flex'); });
+      document.getElementById('btnCloseMenu').addEventListener('click', closeMenu);
+      menuDrawer.addEventListener('click', (e) => { if (e.target === menuDrawer) closeMenu(); });
+
+      document.getElementById('btnMenuApiSettings').addEventListener('click', () => { closeMenu(); openApiModal(); });
+      document.getElementById('btnMenuCheckFeed').addEventListener('click', () => { closeMenu(); document.getElementById('btnCheckFeed').click(); });
+      document.getElementById('btnMenuExportJSON').addEventListener('click', () => {
+        closeMenu();
+        download('vault-2027.json', JSON.stringify({ scholarships, programs, documents }, null, 2), 'application/json');
+      });
+      document.getElementById('btnMenuExportCSV').addEventListener('click', () => {
+        closeMenu();
+        const h = ['id','name','country','level','fundingType','returnRule','postStudyWork','postStudyWorkNote','priorityMajors','timeline','status','favorite','url'];
+        const rows = scholarships.map((s) => h.map((k) => {
+          const val = k === 'priorityMajors' ? normalizeMajors(s[k]).join('; ') : (s[k] ?? '');
+          return `"${String(val).replace(/"/g, '""')}"`;
+        }).join(','));
+        download('scholarships-2027.csv', [h.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      });
+      document.getElementById('btnMenuResetDemo').addEventListener('click', () => {
+        closeMenu();
+        scholarships = deepClone(DEFAULT_SCHOLARSHIPS);
+        programs = deepClone(DEFAULT_PROGRAMS);
+        documents = [];
+        save(KEYS.SCHOLARSHIPS, scholarships);
+        save(KEYS.PROGRAMS, programs);
+        save(KEYS.DOCUMENTS, documents);
+        populateDynamicFilters();
+        renderCatalog();
+        toast(`Data direset ke ${DEFAULT_SCHOLARSHIPS.length} beasiswa default.`, 'info');
+      });
+
+      document.getElementById('btnCheckFeed').addEventListener('click', async () => {
+        if (!config.feedUrl) {
+          toast('Isi Feed JSON URL di menu API & Apps Script untuk auto-refresh.', 'info');
+          openApiModal();
+          return;
+        }
+        try {
+          const res = await fetch(config.feedUrl);
+          const feed = await res.json();
+          const items = Array.isArray(feed) ? feed : (feed.scholarships || []);
+          let updated = 0;
+          items.forEach((f) => {
+            const s = scholarships.find((x) => x.id === f.id || (f.url && x.url === f.url));
+            if (!s) return;
+            if (f.lastCheckedAt) s.lastCheckedAt = f.lastCheckedAt;
+            if (f.sourceHash && f.sourceHash !== s.sourceHash) {
+              s.sourceHash = f.sourceHash;
+              s.lastChangedAt = f.lastChangedAt || new Date().toISOString().slice(0, 10);
+              updated++;
+            }
+          });
+          save(KEYS.SCHOLARSHIPS, scholarships);
+          renderCatalog();
+          toast(`Feed dicek. ${updated} beasiswa terdeteksi berubah.`, 'success');
+        } catch {
+          toast('Gagal menarik Feed JSON (cek URL / CORS).', 'error');
+        }
+      });
+
+      document.getElementById('btnCopyCodeGs').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = document.getElementById('codeGsBlock').textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('Code.gs berhasil disalin.', 'success');
+      });
+
+      document.getElementById('inputImportJSON').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const d = JSON.parse(await f.text());
+          if (Array.isArray(d.scholarships)) { scholarships = d.scholarships; save(KEYS.SCHOLARSHIPS, scholarships); }
+          if (Array.isArray(d.programs)) { programs = d.programs; save(KEYS.PROGRAMS, programs); }
+          if (Array.isArray(d.documents)) { documents = d.documents; save(KEYS.DOCUMENTS, documents); }
+          populateDynamicFilters();
+          renderCatalog();
+          closeMenu();
+          toast('Import JSON berhasil.', 'success');
+        } catch { toast('JSON tidak valid.', 'error'); }
+        e.target.value = '';
+      });
+
+      // Boot
+      updateSyncPill();
+      populateDynamicFilters();
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>
